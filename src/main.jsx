@@ -136,8 +136,8 @@ const App = () => {
                             alt="RetailRadar" 
                             className="w-12 h-12 mr-3"
                         />
-                        <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
-                            RetailRadar
+                        <h1 className="text-4xl text-gray-900 dark:text-white" style={{ fontFamily: 'Archivo Black, sans-serif' }}>
+                            Retail Radar
                         </h1>
                     </div>
                     <p className="text-gray-600 dark:text-gray-300 text-lg">
