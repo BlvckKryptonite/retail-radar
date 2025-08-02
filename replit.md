@@ -1,0 +1,69 @@
+# RetailRadar - Smart Price Tracker
+
+## Overview
+
+RetailRadar is a web-based price comparison application that allows users to search for products across multiple retail stores and compare prices in real-time. The application scrapes product information from major retailers like Lowe's and Kohl's, presenting users with a unified view of product availability, pricing, and direct links to purchase. The system is designed to help consumers make informed purchasing decisions by aggregating product data from different sources.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Single-page React application** using React 18 with Babel for in-browser JSX transformation
+- **Styling framework**: Tailwind CSS with custom animations and dark mode support
+- **State management**: Local React state with custom localStorage hook for persistence
+- **Build system**: Vite for development server and build process
+- **Responsive design**: Mobile-first approach with dark/light theme switching
+
+### Backend Architecture
+- **Framework**: FastAPI (Python) providing RESTful API endpoints
+- **Asynchronous processing**: Built on asyncio for concurrent web scraping operations
+- **API structure**: RESTful design with `/search` endpoint for product queries
+- **Data validation**: Pydantic models for request/response validation and serialization
+- **CORS configuration**: Enabled for cross-origin requests from frontend
+
+### Web Scraping Engine
+- **Scraper architecture**: Asynchronous web scraper using aiohttp and BeautifulSoup
+- **Anti-detection measures**: Rotating user agents and configurable request delays
+- **Store abstraction**: Modular store configuration system supporting multiple retailers
+- **CSS selector-based extraction**: Flexible data extraction using configurable selectors
+- **Error handling**: Graceful degradation when stores are unavailable
+
+### Data Models
+- **Product model**: Standardized product representation with name, price, store, availability, and URLs
+- **Search response model**: Structured API responses with metadata including total results and stores searched
+- **Type safety**: Full type annotations using Python typing and Pydantic
+
+### File Organization
+- **Frontend**: Single HTML file with embedded React components and styling
+- **Backend**: Modular Python structure with separate files for API routes, models, and scraping logic
+- **Configuration**: Centralized store configurations with easily extensible retailer support
+
+## External Dependencies
+
+### Frontend Dependencies
+- **React 18**: Core frontend framework loaded via CDN
+- **Tailwind CSS**: Utility-first CSS framework for styling
+- **Axios**: HTTP client for API communication
+- **Babel Standalone**: In-browser JSX transformation
+
+### Backend Dependencies
+- **FastAPI**: Modern Python web framework for building APIs
+- **aiohttp**: Asynchronous HTTP client for web scraping
+- **BeautifulSoup**: HTML parsing library for data extraction
+- **Pydantic**: Data validation and serialization
+- **uvicorn**: ASGI server for running the FastAPI application
+
+### Target Retail Stores
+- **Lowe's**: Home improvement retailer with product search integration
+- **Kohl's**: Department store with clothing and home goods
+- **Extensible architecture**: Easy addition of new retailers through configuration
+
+### Development Tools
+- **Vite**: Build tool and development server
+- **PostCSS**: CSS processing with Tailwind and Autoprefixer
+- **CORS middleware**: Cross-origin resource sharing for API access
+
+The architecture supports real-time price comparison by scraping multiple retailers simultaneously and presenting unified results through a clean, responsive interface.
