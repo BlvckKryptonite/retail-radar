@@ -38,6 +38,11 @@ const App = () => {
             
             setProducts(response.data.products || []);
             
+            // Show backend message if no products found
+            if (response.data.products.length === 0 && response.data.message) {
+                setError(response.data.message);
+            }
+            
             // Add to recent searches
             const newSearch = {
                 query: query.trim(),

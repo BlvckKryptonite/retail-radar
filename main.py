@@ -63,7 +63,7 @@ async def search_products(
                 total_results=0,
                 stores_searched=scraper.get_store_names(),
                 timestamp=datetime.now().isoformat(),
-                message="No products found for this search term"
+                message="Unable to retrieve product data. Major retailers often block automated access for security reasons. In a production environment, this would use official APIs or authorized data sources."
             )
         
         return SearchResponse(

@@ -15,9 +15,11 @@ class RetailScraper:
     def __init__(self):
         # User agents for anti-scraping
         self.user_agents = [
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36",
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101 Firefox/121.0",
+            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:109.0) Gecko/20100101 Firefox/121.0"
         ]
         
         # Store configurations
@@ -62,7 +64,7 @@ class RetailScraper:
     async def fetch_page(self, session: aiohttp.ClientSession, url: str) -> Optional[str]:
         """Fetch a web page with error handling"""
         try:
-            await asyncio.sleep(random.uniform(1, 3))  # Rate limiting
+            await asyncio.sleep(random.uniform(2, 5))  # Rate limiting
             timeout = aiohttp.ClientTimeout(total=10)
             async with session.get(url, headers=self.get_headers(), timeout=timeout) as response:
                 if response.status == 200:
@@ -106,7 +108,7 @@ class RetailScraper:
         
         html = await self.fetch_page(session, search_url)
         if not html:
-            print(f"Failed to fetch data from {store_config['name']}")
+            print(f"Failed to fetch data from {store_config['name']} - access blocked")
             return []
         
         soup = BeautifulSoup(html, 'html.parser')
