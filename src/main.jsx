@@ -117,15 +117,17 @@ const App = () => {
 
     return (
         <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'dark bg-gray-900' : 'bg-gray-50'}`}>
+            {/* Theme Toggle - Top Right */}
+            <div className="fixed top-4 right-4 z-50">
+                <ThemeToggle darkMode={darkMode} setDarkMode={setDarkMode} />
+            </div>
+            
             <div className="container mx-auto px-4 py-8">
                 {/* Header */}
                 <div className="text-center mb-8">
-                    <div className="flex items-center justify-center mb-4">
-                        <h1 className="text-4xl font-bold text-gray-900 dark:text-white mr-4">
-                            🔍 RetailRadar
-                        </h1>
-                        <ThemeToggle darkMode={darkMode} setDarkMode={setDarkMode} />
-                    </div>
+                    <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
+                        🔍 RetailRadar
+                    </h1>
                     <p className="text-gray-600 dark:text-gray-300 text-lg">
                         Smart Price Tracker - Compare prices across major retailers
                     </p>
