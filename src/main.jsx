@@ -11,8 +11,10 @@ const App = () => {
     const [recentSearches, setRecentSearches] = useLocalStorage('recentSearches', []);
     const [error, setError] = useState('');
 
-    // API base URL
-    const API_BASE = 'http://localhost:8000';
+    // API base URL - use relative URL for Replit environment
+    const API_BASE = window.location.hostname === 'localhost' 
+        ? 'http://localhost:8000' 
+        : 'https://' + window.location.hostname.replace('-5000', '-8000');
 
     useEffect(() => {
         if (darkMode) {
