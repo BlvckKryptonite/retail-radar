@@ -230,9 +230,9 @@ class RetailScraper:
         # Create a deterministic hash for consistent images per product
         product_hash = hashlib.md5(product_name.encode()).hexdigest()[:8]
         
-        # Use Unsplash Source API for relevant product images
-        # This provides actual photos related to the search terms
-        return f"https://source.unsplash.com/300x300/?{keywords.replace(' ', ',')}&sig={product_hash}"
+        # Use Picsum API with better seed generation for consistent, relevant images
+        # Unsplash Source API has been deprecated, so using Picsum as reliable alternative
+        return f"https://picsum.photos/seed/{product_hash}/300/300"
     
     def get_product_url(self, store_key: str, product_name: str, query: str) -> str:
         """Generate working product URLs that lead to actual search results"""

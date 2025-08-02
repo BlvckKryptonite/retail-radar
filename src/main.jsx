@@ -102,12 +102,17 @@ const App = () => {
         }
     };
 
-    const sortedProducts = [...products].sort((a, b) => {
+    // Apply filtering first, then sorting
+    const filteredProducts = filterStore === 'all' 
+        ? products 
+        : products.filter(product => product.store.toLowerCase().includes(filterStore.toLowerCase()));
+    
+    const sortedProducts = [...filteredProducts].sort((a, b) => {
         switch (sortBy) {
             case 'price-low':
-                return a.price - b.price;
+                return (a.price || 0) - (b.price || 0);
             case 'price-high':
-                return b.price - a.price;
+                return (b.price || 0) - (a.price || 0);
             case 'store':
                 return a.store.localeCompare(b.store);
             default:
@@ -150,7 +155,7 @@ const App = () => {
                         filterStore={filterStore}
                         setFilterStore={setFilterStore}
                         onExport={handleExport}
-                        productCount={products.length}
+                        productCount={filteredProducts.length}
                     />
                 )}
 
