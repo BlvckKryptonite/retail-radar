@@ -27,8 +27,10 @@ const App = () => {
         
         setLoading(true);
         setError('');
+        setProducts([]);
         
         try {
+            console.log('Searching for:', query);
             const response = await axios.get(`${API_BASE}/search`, {
                 params: { 
                     query: query.trim(),
@@ -36,6 +38,7 @@ const App = () => {
                 }
             });
             
+            console.log('Search response:', response.data);
             const products = response.data.products || [];
             setProducts(products);
             
