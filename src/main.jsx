@@ -155,7 +155,7 @@ const App = () => {
                 )}
 
                 {/* Loading State */}
-                {loading && <LoadingSkeleton />}
+                {loading && <PlayfulLoadingAnimation />}
 
                 {/* Results */}
                 {!loading && sortedProducts.length > 0 && (
@@ -235,7 +235,10 @@ const SearchBar = ({ onSearch, loading, searchQuery, setSearchQuery, recentSearc
                         className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white px-6 py-2 rounded-lg transition-colors duration-300 disabled:cursor-not-allowed"
                     >
                         {loading ? (
-                            <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full"></div>
+                            <div className="flex items-center space-x-2">
+                                <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
+                                <span>Searching...</span>
+                            </div>
                         ) : (
                             '🔍 Search'
                         )}
@@ -338,22 +341,102 @@ const ProductCard = ({ product }) => {
     );
 };
 
-// LoadingSkeleton Component
-const LoadingSkeleton = () => {
+// Playful Loading Component
+const PlayfulLoadingAnimation = () => {
+    const [loadingMessage, setLoadingMessage] = useState("Searching for the best deals...");
+    const [messageIndex, setMessageIndex] = useState(0);
+    
+    const loadingMessages = [
+        "🔍 Searching for the best deals...",
+        "💰 Comparing prices across stores...",
+        "🛒 Finding great bargains...",
+        "⚡ Almost there...",
+        "🎯 Hunting for savings..."
+    ];
+    
+    useEffect(() => {
+        const interval = setInterval(() => {
+            setMessageIndex((prev) => (prev + 1) % loadingMessages.length);
+        }, 1500);
+        
+        return () => clearInterval(interval);
+    }, []);
+    
+    useEffect(() => {
+        setLoadingMessage(loadingMessages[messageIndex]);
+    }, [messageIndex]);
+    
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
-            {Array.from({ length: 8 }).map((_, index) => (
-                <div key={index} className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden animate-pulse">
-                    <div className="bg-gray-300 dark:bg-gray-600 h-12"></div>
-                    <div className="p-6">
-                        <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded mb-3"></div>
-                        <div className="h-4 bg-gray-300 dark:bg-gray-600 rounded mb-6 w-3/4"></div>
-                        <div className="h-8 bg-gray-300 dark:bg-gray-600 rounded mb-4 w-1/2"></div>
-                        <div className="h-6 bg-gray-300 dark:bg-gray-600 rounded mb-4 w-2/3"></div>
-                        <div className="h-10 bg-gray-300 dark:bg-gray-600 rounded"></div>
+        <div className="flex flex-col items-center justify-center py-16 space-y-8">
+            {/* Main Loading Animation */}
+            <div className="relative">
+                {/* Pulsing Ring */}
+                <div className="absolute inset-0 rounded-full bg-blue-400 opacity-20 pulse-ring"></div>
+                <div className="absolute inset-0 rounded-full bg-blue-400 opacity-20 pulse-ring" style={{ animationDelay: '0.5s' }}></div>
+                
+                {/* Main Icon */}
+                <div className="relative bg-gradient-to-r from-blue-500 to-purple-600 w-24 h-24 rounded-full flex items-center justify-center float">
+                    <div className="text-4xl wiggle">🔍</div>
+                </div>
+            </div>
+            
+            {/* Loading Message */}
+            <div className="text-center">
+                <h3 className="text-xl font-semibold text-gray-800 dark:text-white mb-2 bounce-gentle">
+                    {loadingMessage}
+                </h3>
+                <div className="w-64 h-1 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-blue-500 to-purple-600 rounded-full animate-pulse" 
+                         style={{ width: '70%', animation: 'pulse 2s ease-in-out infinite' }}></div>
+                </div>
+            </div>
+            
+            {/* Animated Shopping Elements */}
+            <div className="flex space-x-8 items-center">
+                <div className="text-2xl bounce-gentle" style={{ animationDelay: '0.2s' }}>🛒</div>
+                <div className="text-2xl price-pop" style={{ animationDelay: '0.4s' }}>💰</div>
+                <div className="text-2xl bounce-gentle" style={{ animationDelay: '0.6s' }}>🏪</div>
+                <div className="text-2xl price-pop" style={{ animationDelay: '0.8s' }}>🏷️</div>
+            </div>
+            
+            {/* Store Loading Indicators */}
+            <div className="grid grid-cols-2 gap-4 w-full max-w-md">
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-lg">
+                    <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                            <span className="text-white font-bold text-sm">L</span>
+                        </div>
+                        <div className="flex-1">
+                            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Lowe's</div>
+                            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div className="bg-blue-500 h-2 rounded-full animate-pulse" style={{ width: '80%' }}></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            ))}
+                
+                <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-lg">
+                    <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
+                            <span className="text-white font-bold text-sm">K</span>
+                        </div>
+                        <div className="flex-1">
+                            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Kohl's</div>
+                            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                <div className="bg-purple-500 h-2 rounded-full animate-pulse" style={{ width: '65%' }}></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {/* Fun Floating Elements */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden">
+                <div className="absolute top-20 left-10 text-yellow-400 text-lg float" style={{ animationDelay: '1s' }}>⭐</div>
+                <div className="absolute top-32 right-20 text-green-400 text-lg bounce-gentle" style={{ animationDelay: '1.5s' }}>💎</div>
+                <div className="absolute bottom-32 left-20 text-red-400 text-lg wiggle" style={{ animationDelay: '2s' }}>🎉</div>
+                <div className="absolute bottom-20 right-10 text-blue-400 text-lg float" style={{ animationDelay: '0.5s' }}>✨</div>
+            </div>
         </div>
     );
 };
