@@ -288,8 +288,8 @@ const ProductCard = ({ product }) => {
 
     const getStoreColor = (store) => {
         const colors = {
-            "Lowe's": "bg-blue-600",
-            "Kohl's": "bg-purple-600"
+            "eBay": "bg-yellow-600",
+            "Amazon": "bg-orange-600"
         };
         return colors[store] || "bg-gray-600";
     };
@@ -403,13 +403,13 @@ const PlayfulLoadingAnimation = () => {
             <div className="grid grid-cols-2 gap-4 w-full max-w-md">
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-lg">
                     <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
-                            <span className="text-white font-bold text-sm">L</span>
+                        <div className="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center">
+                            <span className="text-white font-bold text-sm">E</span>
                         </div>
                         <div className="flex-1">
-                            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Lowe's</div>
+                            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">eBay</div>
                             <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                                <div className="bg-blue-500 h-2 rounded-full animate-pulse" style={{ width: '80%' }}></div>
+                                <div className="bg-yellow-500 h-2 rounded-full animate-pulse" style={{ width: '75%' }}></div>
                             </div>
                         </div>
                     </div>
@@ -417,13 +417,13 @@ const PlayfulLoadingAnimation = () => {
                 
                 <div className="bg-white dark:bg-gray-800 rounded-lg p-4 shadow-lg">
                     <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
-                            <span className="text-white font-bold text-sm">K</span>
+                        <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center">
+                            <span className="text-white font-bold text-sm">A</span>
                         </div>
                         <div className="flex-1">
-                            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Kohl's</div>
+                            <div className="text-sm font-medium text-gray-700 dark:text-gray-300">Amazon</div>
                             <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                                <div className="bg-purple-500 h-2 rounded-full animate-pulse" style={{ width: '65%' }}></div>
+                                <div className="bg-orange-500 h-2 rounded-full animate-pulse" style={{ width: '85%' }}></div>
                             </div>
                         </div>
                     </div>
@@ -475,8 +475,8 @@ const FilterSort = ({ sortBy, setSortBy, filterStore, setFilterStore, onExport, 
                             className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-gray-700 dark:text-white"
                         >
                             <option value="all">All Stores</option>
-                            <option value="lowes">Lowe's</option>
-                            <option value="kohls">Kohl's</option>
+                            <option value="ebay">eBay</option>
+                            <option value="amazon">Amazon</option>
                         </select>
                     </div>
                 </div>
