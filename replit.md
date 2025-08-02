@@ -6,12 +6,13 @@ RetailRadar is a web-based price comparison application that allows users to sea
 
 ## Recent Changes (August 2, 2025)
 
-- **Implemented playful loading animations** with bouncing emojis, pulsing search icons, floating elements, and store-specific progress indicators
-- **Added live product images** using Lorem Picsum with unique seeds per product for consistent, realistic visuals
-- **Fixed product URLs** to point to actual working eBay and Amazon search results instead of broken links
-- **Enhanced search functionality** with realistic sample data generation for demonstration purposes
+- **Enhanced main heading** to display "Retail Radar" with professional Archivo Black font typography
+- **Improved product image system** using multiple real product APIs (DummyJSON + FakeStore API) for broader coverage
+- **Eliminated random placeholder images** and implemented better product matching algorithms
+- **Added comprehensive README** documenting prototype limitations and explaining data accuracy constraints
+- **Enhanced API system** with fallback between DummyJSON and FakeStore APIs for better product coverage
+- **Fixed product URLs** to point to actual working eBay and Amazon search results
 - **Improved CORS configuration** to work properly in Replit preview environment
-- **Updated store integration** from Lowe's/Kohl's to eBay/Amazon for better accessibility and working links
 
 ## User Preferences
 
