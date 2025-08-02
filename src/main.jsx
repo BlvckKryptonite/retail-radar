@@ -130,9 +130,16 @@ const App = () => {
             <div className="container mx-auto px-4 py-8">
                 {/* Header */}
                 <div className="text-center mb-8">
-                    <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">
-                        🔍 RetailRadar
-                    </h1>
+                    <div className="flex items-center justify-center mb-4">
+                        <img 
+                            src="/attached_assets/Retail Radar_1754155425860.png" 
+                            alt="RetailRadar" 
+                            className="w-12 h-12 mr-3"
+                        />
+                        <h1 className="text-4xl font-bold text-gray-900 dark:text-white">
+                            RetailRadar
+                        </h1>
+                    </div>
                     <p className="text-gray-600 dark:text-gray-300 text-lg">
                         Smart Price Tracker - Compare prices across major retailers
                     </p>
@@ -181,7 +188,11 @@ const App = () => {
                 {/* No Results */}
                 {!loading && searchQuery && sortedProducts.length === 0 && !error && (
                     <div className="text-center py-12">
-                        <div className="text-6xl mb-4">🔍</div>
+                        <img 
+                            src="/attached_assets/Retail Radar_1754155425860.png" 
+                            alt="No results" 
+                            className="w-16 h-16 mx-auto mb-4 opacity-50"
+                        />
                         <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
                             No products found
                         </h3>
@@ -405,8 +416,12 @@ const PlayfulLoadingAnimation = () => {
                 <div className="absolute inset-0 rounded-full bg-blue-400 opacity-20 pulse-ring" style={{ animationDelay: '0.5s' }}></div>
                 
                 {/* Main Icon */}
-                <div className="relative bg-gradient-to-r from-blue-500 to-purple-600 w-24 h-24 rounded-full flex items-center justify-center float">
-                    <div className="text-4xl wiggle">🔍</div>
+                <div className="relative bg-gradient-to-r from-yellow-400 to-yellow-600 w-24 h-24 rounded-full flex items-center justify-center float p-4">
+                    <img 
+                        src="/attached_assets/Retail Radar_1754155425860.png" 
+                        alt="Searching" 
+                        className="w-full h-full wiggle"
+                    />
                 </div>
             </div>
             
