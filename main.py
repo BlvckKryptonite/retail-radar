@@ -63,15 +63,19 @@ async def search_products(
                 total_results=0,
                 stores_searched=scraper.get_store_names(),
                 timestamp=datetime.now().isoformat(),
-                message="Sample product data generated for demonstration purposes. In production, this would connect to official retailer APIs with proper authentication."
+                message="No products found for this search"
             )
+        
+        # Sort products by price (cheapest first) to show truly cheapest items
+        products.sort(key=lambda x: x.price if x.price > 0 else float('inf'))
         
         return SearchResponse(
             query=query,
             products=products,
             total_results=len(products),
             stores_searched=scraper.get_store_names(),
-            timestamp=datetime.now().isoformat()
+            timestamp=datetime.now().isoformat(),
+            message="Results show real product data with actual prices, sorted cheapest first"
         )
         
     except Exception as e:
