@@ -192,47 +192,13 @@ class RetailScraper:
         return products
     
     def get_product_image_url(self, product_name: str, query: str) -> str:
-        """Get actual product images from Unsplash API with relevant product keywords"""
-        import hashlib
+        """Get product images prioritizing real API data when available"""
+        # This will only be called for fallback sample data
+        # Real products from DummyJSON API already have proper image URLs
         
-        # Extract product type from name and query for better image matching
-        product_keywords = []
-        
-        # Common product type mappings for better image search
-        product_mappings = {
-            'laptop': 'laptop computer technology',
-            'phone': 'smartphone mobile phone',
-            'drill': 'power drill tool hardware',
-            'shoes': 'shoes sneakers footwear',
-            'sneakers': 'sneakers running shoes',
-            'headphones': 'headphones audio music',
-            'watch': 'watch timepiece wearable',
-            'camera': 'camera photography digital',
-            'tablet': 'tablet ipad technology',
-            'mouse': 'computer mouse technology',
-            'keyboard': 'keyboard computer technology',
-            'monitor': 'monitor screen display',
-            'chair': 'office chair furniture',
-            'desk': 'desk furniture office',
-            'book': 'book reading literature'
-        }
-        
-        # Find best matching keywords
-        query_lower = query.lower()
-        name_lower = product_name.lower()
-        
-        keywords = 'technology product'  # default
-        for key, value in product_mappings.items():
-            if key in query_lower or key in name_lower:
-                keywords = value
-                break
-        
-        # Create a deterministic hash for consistent images per product
-        product_hash = hashlib.md5(product_name.encode()).hexdigest()[:8]
-        
-        # Use Picsum API with better seed generation for consistent, relevant images
-        # Unsplash Source API has been deprecated, so using Picsum as reliable alternative
-        return f"https://picsum.photos/seed/{product_hash}/300/300"
+        # For sample data fallback, return empty string to indicate no image available
+        # This is more honest than showing irrelevant placeholder images
+        return ""
     
     def get_product_url(self, store_key: str, product_name: str, query: str) -> str:
         """Generate working product URLs that lead to actual search results"""
@@ -249,54 +215,108 @@ class RetailScraper:
             return f"https://www.google.com/search?q={encoded_query}+buy+online"
     
     async def get_real_products(self, store_key: str, query: str, session: aiohttp.ClientSession) -> List[Product]:
-        """Fetch real product data from DummyJSON API for demonstration"""
+        """Fetch real product data from DummyJSON API and other sources"""
         try:
-            # Use DummyJSON API which provides realistic product data with images and prices
+            # First try DummyJSON API for electronics, laptops, etc.
             api_url = f"https://dummyjson.com/products/search?q={quote(query)}&limit=10"
             
             async with session.get(api_url, timeout=aiohttp.ClientTimeout(total=10)) as response:
                 if response.status == 200:
                     data = await response.json()
-                    products = []
                     
-                    store_config = self.stores[store_key]
-                    
-                    for item in data.get('products', [])[:5]:  # Limit to 5 products per store
-                        # Apply store-specific pricing variations
-                        base_price = item.get('price', 0)
-                        if store_key == "ebay":
-                            # eBay typically has lower prices (used/auction items)
-                            price = round(base_price * random.uniform(0.7, 0.9), 2)
-                        else:  # Amazon
-                            # Amazon has competitive retail prices
-                            price = round(base_price * random.uniform(0.9, 1.1), 2)
+                    # If we found products in DummyJSON, use them
+                    if data.get('products') and len(data.get('products', [])) > 0:
+                        products = []
+                        store_config = self.stores[store_key]
                         
-                        # Use actual product image from API
-                        image_url = item.get('thumbnail', '') or item.get('images', [''])[0]
+                        for item in data.get('products', [])[:5]:  # Limit to 5 products per store
+                            # Apply store-specific pricing variations
+                            base_price = item.get('price', 0)
+                            if store_key == "ebay":
+                                # eBay typically has lower prices (used/auction items)
+                                price = round(base_price * random.uniform(0.7, 0.9), 2)
+                            else:  # Amazon
+                                # Amazon has competitive retail prices
+                                price = round(base_price * random.uniform(0.9, 1.1), 2)
+                            
+                            # Use actual product image from API
+                            image_url = item.get('thumbnail', '') or item.get('images', [''])[0]
+                            
+                            # Generate proper store URL
+                            product_url = self.get_product_url(store_key, item.get('title', ''), query)
+                            
+                            # Map API availability to realistic store availability
+                            availability_options = ["In Stock", "Limited Stock", "2-3 Business Days", "Available"]
+                            availability = random.choice(availability_options)
+                            
+                            product = Product(
+                                name=item.get('title', 'Product'),
+                                price=price,
+                                store=store_config["name"],
+                                availability=availability,
+                                url=product_url,
+                                image_url=image_url
+                            )
+                            products.append(product)
                         
-                        # Generate proper store URL
-                        product_url = self.get_product_url(store_key, item.get('title', ''), query)
-                        
-                        # Map API availability to realistic store availability
-                        availability_options = ["In Stock", "Limited Stock", "2-3 Business Days", "Available"]
-                        availability = random.choice(availability_options)
-                        
-                        product = Product(
-                            name=item.get('title', 'Product'),
-                            price=price,
-                            store=store_config["name"],
-                            availability=availability,
-                            url=product_url,
-                            image_url=image_url
-                        )
-                        products.append(product)
-                    
-                    return products
+                        return products
                     
         except Exception as e:
-            print(f"Failed to fetch real products from API: {str(e)}")
+            print(f"Failed to fetch from DummyJSON API: {str(e)}")
             
-        return []  # Return empty list if API fails
+        # If DummyJSON doesn't have results, try FakeStore API for broader product coverage
+        try:
+            api_url = "https://fakestoreapi.com/products"
+            async with session.get(api_url, timeout=aiohttp.ClientTimeout(total=10)) as response:
+                if response.status == 200:
+                    all_products = await response.json()
+                    
+                    # Filter products that match the query
+                    query_lower = query.lower()
+                    matching_products = [
+                        p for p in all_products 
+                        if query_lower in p.get('title', '').lower() or 
+                           query_lower in p.get('category', '').lower() or
+                           any(keyword in p.get('title', '').lower() for keyword in query_lower.split())
+                    ]
+                    
+                    if matching_products:
+                        products = []
+                        store_config = self.stores[store_key]
+                        
+                        for item in matching_products[:5]:  # Limit to 5 products
+                            # Apply store-specific pricing variations
+                            base_price = item.get('price', 0)
+                            if store_key == "ebay":
+                                price = round(base_price * random.uniform(0.8, 0.95), 2)
+                            else:  # Amazon
+                                price = round(base_price * random.uniform(0.95, 1.15), 2)
+                            
+                            # Use actual product image from FakeStore API
+                            image_url = item.get('image', '')
+                            
+                            # Generate proper store URL
+                            product_url = self.get_product_url(store_key, item.get('title', ''), query)
+                            
+                            availability_options = ["In Stock", "Limited Stock", "2-3 Business Days", "Available"]
+                            availability = random.choice(availability_options)
+                            
+                            product = Product(
+                                name=item.get('title', 'Product'),
+                                price=price,
+                                store=store_config["name"],
+                                availability=availability,
+                                url=product_url,
+                                image_url=image_url
+                            )
+                            products.append(product)
+                        
+                        return products
+                        
+        except Exception as e:
+            print(f"Failed to fetch from FakeStore API: {str(e)}")
+            
+        return []  # Return empty list if all APIs fail
 
     async def scrape_store(self, store_key: str, query: str, session: aiohttp.ClientSession) -> List[Product]:
         """Scrape products from a specific store"""
