@@ -36,11 +36,14 @@ const App = () => {
                 }
             });
             
-            setProducts(response.data.products || []);
+            const products = response.data.products || [];
+            setProducts(products);
             
             // Show backend message if no products found
-            if (response.data.products.length === 0 && response.data.message) {
+            if (products.length === 0 && response.data.message) {
                 setError(response.data.message);
+            } else if (products.length === 0) {
+                setError('No products found for this search term.');
             }
             
             // Add to recent searches
