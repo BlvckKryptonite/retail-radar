@@ -306,6 +306,24 @@ const ProductCard = ({ product }) => {
                 {product.store}
             </div>
 
+            {/* Product Image */}
+            {product.image_url && (
+                <div className="h-48 bg-gray-100 dark:bg-gray-700 overflow-hidden">
+                    <img 
+                        src={product.image_url} 
+                        alt={product.name}
+                        className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                        onError={(e) => {
+                            e.target.style.display = 'none';
+                            e.target.nextSibling.style.display = 'flex';
+                        }}
+                    />
+                    <div className="w-full h-full hidden items-center justify-center bg-gray-200 dark:bg-gray-600">
+                        <span className="text-gray-500 dark:text-gray-400 text-4xl">📦</span>
+                    </div>
+                </div>
+            )}
+
             <div className="p-6">
                 {/* Product Name */}
                 <h3 className="font-semibold text-lg text-gray-900 dark:text-white mb-3 line-clamp-2 min-h-[3.5rem]">
