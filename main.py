@@ -7,6 +7,8 @@ from typing import List, Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 import uvicorn
 
@@ -34,6 +36,15 @@ try:
 except Exception as e:
     print(f"Warning: Failed to initialize scraper: {e}")
     scraper = None
+
+# Mount static files and serve the React frontend
+app.mount("/attached_assets", StaticFiles(directory="attached_assets"), name="attached_assets")
+app.mount("/src", StaticFiles(directory="src"), name="src")
+
+@app.get("/app")
+async def serve_app():
+    """Serve the React frontend application"""
+    return FileResponse("index.html")
 
 @app.get("/")
 async def root():
@@ -180,6 +191,17 @@ async def export_search_results(
             status_code=500,
             detail="Unable to export search results. Please try again later."
         )
+
+# Catch-all route to serve React app for any unmatched routes (must be last)
+@app.get("/{full_path:path}")
+async def serve_react_app(full_path: str):
+    """Serve React app for client-side routing"""
+    # Don't interfere with API routes
+    if full_path.startswith(("search", "stores", "export", "docs", "redoc", "openapi.json")):
+        raise HTTPException(status_code=404, detail="API endpoint not found")
+    
+    # For all other routes (including root), serve the React app
+    return FileResponse("index.html")
 
 if __name__ == "__main__":
     import os
