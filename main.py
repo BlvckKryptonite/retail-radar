@@ -46,8 +46,8 @@ async def serve_app():
     """Serve the React frontend application"""
     return FileResponse("index.html")
 
-@app.get("/")
-async def root():
+@app.get("/health")
+async def health_check():
     """Health check endpoint with proper JSON response"""
     try:
         return JSONResponse(
@@ -68,6 +68,11 @@ async def root():
                 "timestamp": datetime.now().isoformat()
             }
         )
+
+@app.get("/")
+async def serve_frontend():
+    """Serve the React frontend application at root"""
+    return FileResponse("index.html")
 
 @app.get("/search", response_model=SearchResponse)
 async def search_products(
@@ -197,10 +202,10 @@ async def export_search_results(
 async def serve_react_app(full_path: str):
     """Serve React app for client-side routing"""
     # Don't interfere with API routes
-    if full_path.startswith(("search", "stores", "export", "docs", "redoc", "openapi.json")):
+    if full_path.startswith(("search", "stores", "export", "health", "docs", "redoc", "openapi.json")):
         raise HTTPException(status_code=404, detail="API endpoint not found")
     
-    # For all other routes (including root), serve the React app
+    # For all other routes, serve the React app
     return FileResponse("index.html")
 
 if __name__ == "__main__":
