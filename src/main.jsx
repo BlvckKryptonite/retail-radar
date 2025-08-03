@@ -561,5 +561,6 @@ const ThemeToggle = ({ darkMode, setDarkMode }) => {
     );
 };
 
-// Render the app
-ReactDOM.render(<App />, document.getElementById('root'));
+// Render the app using React 18 createRoot API
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
