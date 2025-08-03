@@ -1,5 +1,7 @@
 import asyncio
 import json
+import os
+import sys
 from datetime import datetime
 from typing import List, Optional
 from fastapi import FastAPI, HTTPException, Query
@@ -26,13 +28,35 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Initialize scraper
-scraper = RetailScraper()
+# Initialize scraper with error handling
+try:
+    scraper = RetailScraper()
+except Exception as e:
+    print(f"Warning: Failed to initialize scraper: {e}")
+    scraper = None
 
 @app.get("/")
 async def root():
-    """Health check endpoint"""
-    return {"message": "RetailRadar API is running", "timestamp": datetime.now().isoformat()}
+    """Health check endpoint with proper JSON response"""
+    try:
+        return JSONResponse(
+            status_code=200,
+            content={
+                "status": "healthy",
+                "message": "RetailRadar API is running",
+                "timestamp": datetime.now().isoformat(),
+                "version": "1.0.0"
+            }
+        )
+    except Exception as e:
+        return JSONResponse(
+            status_code=500,
+            content={
+                "status": "error",
+                "message": f"Health check failed: {str(e)}",
+                "timestamp": datetime.now().isoformat()
+            }
+        )
 
 @app.get("/search", response_model=SearchResponse)
 async def search_products(
@@ -51,6 +75,9 @@ async def search_products(
     """
     if not query.strip():
         raise HTTPException(status_code=400, detail="Search query cannot be empty")
+    
+    if scraper is None:
+        raise HTTPException(status_code=503, detail="Search service is temporarily unavailable")
     
     try:
         # Scrape products from retailers
@@ -81,18 +108,26 @@ async def search_products(
     except Exception as e:
         # Log the error (in production, use proper logging)
         print(f"Search error: {str(e)}")
+        # Return a more user-friendly error message
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to search products: {str(e)}"
+            detail="Unable to complete search request. Please try again later."
         )
 
 @app.get("/stores")
 async def get_stores():
     """Get list of supported stores"""
-    return {
-        "stores": scraper.get_store_info(),
-        "total": len(scraper.get_store_names())
-    }
+    if scraper is None:
+        raise HTTPException(status_code=503, detail="Store service is temporarily unavailable")
+    
+    try:
+        return {
+            "stores": scraper.get_store_info(),
+            "total": len(scraper.get_store_names())
+        }
+    except Exception as e:
+        print(f"Store info error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Unable to retrieve store information")
 
 @app.get("/export/{format}")
 async def export_search_results(
@@ -110,6 +145,9 @@ async def export_search_results(
     """
     if format not in ["csv", "json"]:
         raise HTTPException(status_code=400, detail="Format must be 'csv' or 'json'")
+    
+    if scraper is None:
+        raise HTTPException(status_code=503, detail="Export service is temporarily unavailable")
     
     try:
         products = await scraper.search_all_stores(query, store_filter=store)
@@ -137,16 +175,19 @@ async def export_search_results(
             )
             
     except Exception as e:
+        print(f"Export error: {str(e)}")
         raise HTTPException(
             status_code=500,
-            detail=f"Failed to export results: {str(e)}"
+            detail="Unable to export search results. Please try again later."
         )
 
 if __name__ == "__main__":
+    import os
+    port = int(os.environ.get("PORT", 8000))
     uvicorn.run(
         "main:app",
         host="0.0.0.0",
-        port=8000,
-        reload=True,
+        port=port,
+        reload=False,  # Disable reload for production deployment
         log_level="info"
     )
