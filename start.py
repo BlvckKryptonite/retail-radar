@@ -10,7 +10,7 @@ import uvicorn
 from typing import Optional
 
 def get_port() -> int:
-    """Get port from environment variable or use default"""
+    """Get port from environment variable or find available port"""
     try:
         # Check for common port environment variables used by deployment platforms
         port_env_vars = ["PORT", "HTTP_PORT", "SERVER_PORT"]
@@ -18,7 +18,18 @@ def get_port() -> int:
             if var in os.environ:
                 return int(os.environ[var])
         
-        # Default to 8000 if no environment variable is set
+        # Try to find an available port starting from 8000
+        import socket
+        for port in range(8000, 8010):
+            try:
+                sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                sock.bind(('0.0.0.0', port))
+                sock.close()
+                return port
+            except OSError:
+                continue
+        
+        # Default to 8000 if all else fails
         return 8000
     except (ValueError, TypeError) as e:
         print(f"Warning: Invalid port value in environment variable. Using default port 8000. Error: {e}")
